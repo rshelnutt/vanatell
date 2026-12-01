@@ -34,6 +34,14 @@ Partner addon for the VanaTell app (iOS/Android). You need both: this addon in W
 - **Answer from the device.** Send a tell, a party line, an LS1 line or an LS2 line from the app, and the addon types it in game for you.
 - **Linkshells detected for you.** The addon reads the name of the linkshell equipped in each slot, and whether a slot has one equipped at all, so the app files every line under the right shell. Which slot a shell is in comes only from the game: its equip message when you zone or equip a shell, or, when the addon loads mid-session, the game's reply to `/lsmes` and `/ls2mes`, which the addon types for you and keeps out of your chat log. It never guesses.
 - **Yells.** Turn on Yells in the app to read the last 2 hours of yells on your server and get an alert when one has your keyword.
+- **Blacklist.** Yells from anyone on your character's in-game blacklist don't show in the app and never raise a keyword alert. Long-press a yell in the app to blacklist its sender: the addon adds them to your blacklist in game, on that character or on every character whose addon is online.
+- **Several characters.** Pair up to 6 characters on one device and switch between them in the app.
+- **Linkshells in their pearl colour.** The addon reads the colour of each equipped pearl, and the app draws the shell and its names in it.
+- **New messages.** A "New messages" line sits above the first message you hadn't read, the app icon counts unread messages, and a linkshell or party line read on one character is read on your others.
+- **Reply from the notification.** Answer a tell or a linkshell line without opening the app.
+- **Archive and mute.** Swipe a conversation to archive it; a new message brings it back. Muted ones still fill in, quietly.
+- **Keep history.** Seven days by default. Keep 30 days, 90 days, a year or forever, for tells and linkshells separately.
+- **Light and dark.** Follows your device's theme, or stays light or dark.
 
 Japanese chat is carried both ways: Japanese lines show on your device as written, and Japanese you type on the device reaches the game.
 
@@ -42,8 +50,8 @@ Say, shout, yell, emotes and system messages stay in game; yells leave it only w
 ## Security
 
 - **No account to steal.** No email, password or name. Your device and PC pair with a random token for the device and one for each character, and the server keeps only a one-way hash of each, never the tokens.
-- **Only chat leaves the game.** Tells, party and both linkshells. Never say, shout or yell, your inventory, gil or position, and nothing from your Square Enix account; yells leave it only when you turn on Yells in the app.
-- **Never writes packets.** The addon never writes or injects game packets. It reads chat, and from your device it can only type `/tell`, `/p`, `/l` and `/l2`, the way you would at the keyboard.
+- **Only chat and your blacklist leave the game.** Tells, party and both linkshells, and the names on your character's in-game blacklist, so the app can hide those players' yells. Never say, shout or yell, your inventory, gil or position, and nothing from your Square Enix account; yells leave it only when you turn on Yells in the app.
+- **One packet of its own.** When it loads, the addon sends the game one request for your character's blacklist, the same request the game itself makes when its own list is not set up. It writes no other packet. It reads chat, and from your device it can only type `/tell`, `/p`, `/l` and `/l2`, and `/blacklist add` when you blacklist a yell's sender in the app, the way you would at the keyboard.
 - **Encrypted in transit and at rest.** Every connection uses TLS, and the addon checks the server's certificate itself against `relay-roots.txt`. Stored lines are encrypted on Cloudflare's network.
 - **Little kept, deleted on request.** The server keeps the newest 2,000 lines per character so your device can catch up. **Unpair this device** in the app deletes your account and everything stored, at once, though for 30 days a copy still exists in Cloudflare's point-in-time recovery of the relay's storage, which the relay cannot erase.
 - **No tracking.** No analytics, ads, trackers or third-party SDKs, in the addon or the apps.
@@ -57,7 +65,7 @@ Say, shout, yell, emotes and system messages stay in game; yells leave it only w
 - **See what the relay holds.** In the app, **Settings → Encryption → See what the server holds** shows your newest stored lines exactly as the relay returns them.
 - **After you have compared the codes, the relay can't type for you.** The addon then types only what your device encrypted, and each of those only once.
 - **Updates.** Once encryption is on for your account, the relay turns away a version of the addon without encryption. A version that can update itself then does so from vanatell.com, checking every file's size and SHA-256 as `//vt update` does; an older one tells you to type `//vt update`. Otherwise the addon updates only when you type `//vt update`.
-- **Yells.** With Yells on in the app, every character on your account shares the yells it hears in game: who yelled, their zone and what they said. Other players can't see who shared a yell. Yells aren't encrypted. The server keeps them readable for 2 hours, with the account that shared each one, then deletes them; its 30-day recovery copy can still hold them. The server keeps your keyword alerts so it can match yells and alert you. Turn Yells off any time in the app's Settings. That stops sharing and deletes your keyword alerts from the server.
+- **Yells.** With Yells on in the app, every character on your account shares the yells it hears in game: who yelled, their zone and what they said. Other players can't see who shared a yell. Yells aren't encrypted. The server keeps them readable for 2 hours, with the account that shared each one, then deletes them; its 30-day recovery copy can still hold them. The server keeps your keyword alerts so it can match yells and alert you. Turn Yells off any time in the app's Settings. That stops sharing and deletes your keyword alerts from the server. The server also keeps the names on each character's blacklist, readable, so it can hide those players' yells and skip their alerts.
 - **What the relay still sees.** Who each line is from and to, the channel, whether it came in or went out, the linkshell's name and the times. It needs them to file lines under the right linkshell, apply your mutes and send your replies to the right place.
 
 The full detail: [What is sent and what is not](#what-is-sent-and-what-is-not), and [vanatell.com/privacy](https://vanatell.com/privacy).
@@ -160,6 +168,7 @@ To update by hand instead, download the zip from [Releases](../../releases) as i
 - Each tell, party, LS1 and LS2 line: the channel, whether it came in or went out, who sent it, the tell target, the text, the time, and for linkshell lines the name of that linkshell. Once encryption is on, the text is encrypted on your PC and the relay cannot read it; the rest stays readable so the relay can file and route the line.
 - The names and colours of the linkshells equipped in slots 1 and 2, when they change.
 - With Yells on in the app, each yell your characters hear: who yelled, their zone and what they said.
+- The names on your character's in-game blacklist, when the addon connects and when the list changes. They are not encrypted.
 - A keepalive every 30 seconds.
 
 **Asked of vanatell.com**
@@ -171,9 +180,14 @@ To update by hand instead, download the zip from [Releases](../../releases) as i
 - Say, shout, yell, emotes or system messages; yells leave the game only when you turn on Yells in the app.
 - Your inventory, gil, position, job or anything else from the game.
 
+**What the addon does in game by itself**
+
+- When it loads and the game has not said which linkshell is in a slot, it types `/lsmes` and `/ls2mes` and keeps the replies out of your chat log.
+- When it loads, it sends the game one request for your character's blacklist, and again every 10 seconds, 3 times at most, until the game answers. This is the only packet the addon writes.
+
 **What the device can do in game**
 
-- Only `/tell`, `/p`, `/l` and `/l2`. No other game, Windower or Ashita command can come from the device, and text starting with `/` is refused.
+- Only `/tell`, `/p`, `/l` and `/l2`, and `/blacklist add NAME` when you blacklist a yell's sender in the app, where the name must be a character name of 3 to 15 letters. No other game, Windower or Ashita command can come from the device, and text starting with `/` is refused.
 - Text is cut at 150 bytes and `;` becomes `,`. Japanese is carried both ways; only characters the game lacks (emoji, for instance) show as `?`.
 
 **On your PC**
@@ -204,7 +218,7 @@ Everything travels over an encrypted connection, and the addon checks the relay'
 
 **Linkshell lines are missing, or status shows `linkshells: 1=(none)`.** That slot has no linkshell equipped. Equip the linkshell from your inventory, Mog Satchel, Sack or Case and the addon picks it up within a few seconds. `linkshells: unknown` means you are not logged in yet, or the game is still loading your inventory after a zone change.
 
-**Status shows `linkshells: Regalia, MyPearl (slots not known yet)`.** The game has not said which slot each shell is in. The addon asked with `/lsmes` and `/ls2mes` and got no reply, which happens when neither linkshell has a message set. Until the game says, linkshell lines arrive in the app under "Unknown linkshell" and a reply to a linkshell from the device fails rather than go to the wrong one. Zone or equip a shell again and the lines move to the right linkshell.
+**Status shows `linkshells: Regalia, MyPearl (slots not known yet)`.** The game has not said which slot each shell is in. The addon asked with `/lsmes` and `/ls2mes` and got no reply, which happens when neither linkshell has a message set. Until the game says, linkshell lines arrive in the app under "Unknown linkshell" and a reply to a linkshell from the device fails rather than go to the wrong one. Equip a shell again and the lines move to the right linkshell.
 
 **`relay rejected the addon token`.** This character's pairing was replaced or revoked. Get a new code in the app and type `//vt pair CODE` (on Ashita, `/vt pair CODE`).
 
