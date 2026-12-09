@@ -38,6 +38,7 @@ Partner addon for the VanaTell app (iOS/Android). You need both: this addon in W
 - **Several characters.** Pair up to 6 characters on one device and switch between them in the app. Drag them into your own order in Settings → Characters. A party or linkshell line several of them receive gives one notification, which opens the first of them in your order; each party has its own.
 - **Linkshells in their pearl colour.** The addon reads the colour of each equipped pearl, and the app draws the shell and its names in it.
 - **New messages.** A "New messages" line sits above the first message you hadn't read, the app icon counts unread messages, and a linkshell or party line read on one character is read on your others.
+- **Hold a line for its options.** Hold a linkshell or party line to send that player a tell, hold any line (yours too) to copy its text, and hold a yell for the same. Hold a person in Tells or a linkshell to mark it as read without opening it.
 - **Reply from the notification.** Answer a tell or a linkshell line without opening the app.
 - **Archive and mute.** Swipe a conversation to archive it; a new message brings it back. Muted ones still fill in, quietly.
 - **Keep history.** Seven days by default. Keep 30 days, 90 days, a year or forever, for tells and linkshells separately.
