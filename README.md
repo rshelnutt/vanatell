@@ -39,6 +39,7 @@ Partner addon for the VanaTell app (iOS/Android). You need both: this addon in W
 - **Linkshells in their pearl colour.** The addon reads the colour of each equipped pearl, and the app draws the shell and its names in it.
 - **New messages.** A "New messages" line sits above the first message you hadn't read, the app icon counts unread messages, and a linkshell or party line read on one character is read on your others.
 - **Tap and hold a message for its options.** Tap and hold a linkshell, party or yell message to send that player a tell, or any message (yours too) to copy its text. Tap and hold a person in Tells or a linkshell to mark it as read without opening it.
+- **Jump to the latest message.** A button in a conversation takes you back to the latest message, and new messages never move the conversation while you are scrolled up reading.
 - **Reply from the notification.** Answer a tell or a linkshell line without opening the app.
 - **Archive and mute.** Swipe a conversation to archive it; a new message brings it back. Muted ones still fill in, quietly.
 - **Keep history.** Seven days by default. Keep 30 days, 90 days, a year or forever, for tells and linkshells separately.
