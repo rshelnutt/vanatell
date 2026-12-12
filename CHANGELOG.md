@@ -36,6 +36,14 @@ The zips, as the tool builds them:
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-12
+
+### Added
+
+- Character offline: when you log your character out and leave the game and the addon running, the addon tells the
+  app, and the app shows that character as Character offline with the red light. It shows as online again when the
+  same character logs back in. Nothing is sent to the game while the character is logged out.
+
 ## [0.6.4] - 2026-11-23
 
 ### Fixed
@@ -324,7 +332,8 @@ The zips, as the tool builds them:
 - Case-insensitive pair codes: upper or lower case both work, and dashes or
   spaces copied from the phone are ignored.
 
-[Unreleased]: https://github.com/rshelnutt/vanatell/compare/v0.6.4...HEAD
+[Unreleased]: https://github.com/rshelnutt/vanatell/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/rshelnutt/vanatell/compare/v0.6.4...v0.7.0
 [0.6.4]: https://github.com/rshelnutt/vanatell/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/rshelnutt/vanatell/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/rshelnutt/vanatell/compare/v0.6.1...v0.6.2

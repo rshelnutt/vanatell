@@ -36,6 +36,7 @@ Partner addon for the VanaTell app (iOS/Android). You need both: this addon in W
 - **Yells.** Turn on Yells in the app to read the last 2 hours of yells on your server and get an alert when one has your keyword.
 - **Blacklist.** Yells from anyone on your character's in-game blacklist don't show in the app and never raise a keyword alert. Long-press a yell in the app to blacklist its sender: the addon adds them to your blacklist in game, on that character or on every character whose addon is online.
 - **Several characters.** Pair up to 6 characters on one device and switch between them in the app. Drag them into your own order in Settings → Characters. A party or linkshell line several of them receive gives one notification, which opens the first of them in your order; each party has its own.
+- **Character offline.** A character you log out of, with the game and the addon still running, shows as Character offline in the app until it logs back in.
 - **Linkshells in their pearl colour.** The addon reads the colour of each equipped pearl, and the app draws the shell and its names in it.
 - **New messages.** A "New messages" line sits above the first message you hadn't read, the app icon counts unread messages, and a linkshell or party line read on one character is read on your others.
 - **Tap and hold a message for its options.** Tap and hold a linkshell, party or yell message to send that player a tell, or any message (yours too) to copy its text. Tap and hold a person in Tells or a linkshell to mark it as read without opening it.
@@ -171,6 +172,7 @@ To update by hand instead, download the zip from [Releases](../../releases) as i
 - The names and colours of the linkshells equipped in slots 1 and 2, when they change.
 - With Yells on in the app, each yell your characters hear: who yelled, their zone and what they said.
 - The names on your character's in-game blacklist, when the addon connects and when the list changes. They are not encrypted.
+- Whether your character is logged in to the game, when you log it out or back in while the addon stays loaded, so the app shows it as Character offline.
 - A keepalive every 30 seconds.
 
 **Asked of vanatell.com**
