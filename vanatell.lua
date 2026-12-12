@@ -260,6 +260,7 @@ local app = {
   },
   switching = false,   -- another character logged in: the reload for it was asked for
   logged_out = false,  -- the character logged out of the game (the logout event) and has not logged in again
+  told_out = false,    -- what the relay knows on this socket: its URL's loggedOut=1, then each presence frame
   auto_update_at = nil, -- when the relay's refusal last started an update
   forced_said = false, -- the refusal's updating line was logged since load
   no_bit_said = false, -- the refusal's no bit library line was logged since load
@@ -908,7 +909,19 @@ local function socket_url()
   end
   local info = windower.ffxi.get_info and windower.ffxi.get_info()
   app.world = yells.world_name(type(info) == 'table' and info.server or nil)
-  return url .. '&blacklist=1&yells=1' .. (app.world and ('&world=' .. app.world) or '')
+  -- A socket opened while the character is logged out says so, so the app
+  -- never shows its addon online first.
+  app.told_out = app.logged_out
+  return url .. '&blacklist=1&yells=1' .. (app.world and ('&world=' .. app.world) or '') .. (app.logged_out and '&loggedOut=1' or '')
+end
+
+-- Tells the relay, on the open socket, that the character logged out of the
+-- game or in again, when the relay does not know it yet (its URL, then each
+-- frame, said otherwise). A field, as the main chunk holds at most 200 locals.
+function app.tell_presence()
+  if app.state ~= 'open' or app.logged_out == app.told_out then return end
+  app.told_out = app.logged_out
+  app.client:send_text(encode_fields{{'type', 'presence'}, {'loggedIn', not app.logged_out}})
 end
 
 -- The blacklist frame, the character's whole list, to the relay while the
@@ -1932,11 +1945,10 @@ local function on_hello(client, frame)
   local queue = app.queue
   app.queue, app.queue_full = {}, false
   for _, frame in ipairs(queue) do client:send_text(frame) end
-  -- Logged out of the game while the addon stays loaded: every new socket
-  -- tells the relay so, and the app shows the character offline.
-  if app.logged_out then client:send_text(encode_fields{{'type', 'presence'}, {'loggedIn', false}}) end
   local t = now()
   app.state = 'open'
+  -- A logout or login while the socket was opening, after its URL said otherwise.
+  app.tell_presence()
   resend_kx()
   app.last_rx, app.last_ping, app.opened_at = t, t, t
   if app.outage_said then
@@ -2453,21 +2465,17 @@ windower.register_event('login', function(name)
     app.switching = true
     return reload()
   end
-  if not app.logged_out then return end
   app.logged_out = false
-  if app.state == 'open' then app.client:send_text(encode_fields{{'type', 'presence'}, {'loggedIn', true}}) end
+  app.tell_presence()
 end)
 
 -- The character logged out to the title or character screen. The addon stays
--- loaded and connected, and tells the relay at once (or once the next socket
--- says hello), so the app shows the character offline rather than its addon
--- online. Another character may log in next, with other shells in other bag
--- slots.
+-- loaded and connected, and tells the relay at once (or in the next socket's
+-- URL), so the app shows the character offline rather than its addon online.
+-- Another character may log in next, with other shells in other bag slots.
 windower.register_event('logout', function()
-  if not app.logged_out then
-    app.logged_out = true
-    if app.state == 'open' then app.client:send_text(encode_fields{{'type', 'presence'}, {'loggedIn', false}}) end
-  end
+  app.logged_out = true
+  app.tell_presence()
   finish_lookup(now(), 'cancelled')
   app.blacklist.building = nil
   local ls = app.ls
