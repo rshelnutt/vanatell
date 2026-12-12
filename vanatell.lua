@@ -259,6 +259,7 @@ local app = {
     seq = 0,           -- lines sealed since load
   },
   switching = false,   -- another character logged in: the reload for it was asked for
+  logged_out = false,  -- the character logged out of the game (the logout event) and has not logged in again
   auto_update_at = nil, -- when the relay's refusal last started an update
   forced_said = false, -- the refusal's updating line was logged since load
   no_bit_said = false, -- the refusal's no bit library line was logged since load
@@ -1931,6 +1932,9 @@ local function on_hello(client, frame)
   local queue = app.queue
   app.queue, app.queue_full = {}, false
   for _, frame in ipairs(queue) do client:send_text(frame) end
+  -- Logged out of the game while the addon stays loaded: every new socket
+  -- tells the relay so, and the app shows the character offline.
+  if app.logged_out then client:send_text(encode_fields{{'type', 'presence'}, {'loggedIn', false}}) end
   local t = now()
   app.state = 'open'
   resend_kx()
@@ -2440,7 +2444,8 @@ windower.register_event('incoming chunk', function(id, data)
 end)
 
 -- Another character logging in on this instance: its queue goes to the old
--- character's queue.json, and the addon reloads for the new one.
+-- character's queue.json, and the addon reloads for the new one. The same
+-- character logging in again after a logout: the relay hears it is logged in.
 windower.register_event('login', function(name)
   local who = type(name) == 'string' and name ~= '' and name or player_name()
   if who and who:lower() ~= CHAR:lower() then
@@ -2448,10 +2453,21 @@ windower.register_event('login', function(name)
     app.switching = true
     return reload()
   end
+  if not app.logged_out then return end
+  app.logged_out = false
+  if app.state == 'open' then app.client:send_text(encode_fields{{'type', 'presence'}, {'loggedIn', true}}) end
 end)
 
--- Another character may log in next, with other shells in other bag slots.
+-- The character logged out to the title or character screen. The addon stays
+-- loaded and connected, and tells the relay at once (or once the next socket
+-- says hello), so the app shows the character offline rather than its addon
+-- online. Another character may log in next, with other shells in other bag
+-- slots.
 windower.register_event('logout', function()
+  if not app.logged_out then
+    app.logged_out = true
+    if app.state == 'open' then app.client:send_text(encode_fields{{'type', 'presence'}, {'loggedIn', false}}) end
+  end
   finish_lookup(now(), 'cancelled')
   app.blacklist.building = nil
   local ls = app.ls
